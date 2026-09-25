@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maple Hospital</title>
+<style>
+:root{--red:#9d1735;--ink:#18222c;--muted:#66717c;--line:#dce3e8;--bg:#f5f7f9}
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,sans-serif;margin:0;background:var(--bg);color:var(--ink)}
+main{max-width:760px;margin:auto;padding:18px}.hero,.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:12px 0}
+.hero h1{margin:0}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+button,input,select{font:inherit;min-height:46px;border-radius:10px;border:1px solid #bfc9d1;padding:11px}
+button{cursor:pointer;background:white;text-align:left}.primary{background:var(--red);color:#fff;border:0;text-align:center;font-weight:700;width:100%}
+input,select{width:100%;margin:5px 0 12px}.hidden{display:none}.pill{display:inline-block;padding:5px 9px;border-radius:999px;background:#eef1f4;font-size:.85rem}
+.check{display:block;margin:12px 0}.check input{width:auto;min-height:auto;margin-right:8px}.success{background:#eef8f0;padding:12px;border-radius:10px}
+.back{width:auto;padding:8px 12px;min-height:40px}.dept{min-height:90px}.dept strong{display:block;margin-bottom:4px}
+</style></head>
+<body><main>
+<section class="hero"><span class="pill">ROLE-PLAY HOSPITAL</span><h1>🏥 Maple Hospital</h1>
+<p class="muted">Welcome to Angus's Maple Hospital portal. Choose a department to begin.</p></section>
+
+<section id="home">
+<div class="grid">
+<button class="dept" data-open="reception"><strong>🏥 Reception</strong><span class="muted">Patient and visitor check-in</span></button>
+<button class="dept" data-open="blood"><strong>🩸 Blood Drive</strong><span class="muted">Jack is off sick — Angus is covering</span></button>
+<button class="dept" data-open="hydro"><strong>🌊 Hydrotherapy</strong><span class="muted">Pool check-in and therapy sessions</span></button>
+<button class="dept" data-open="emergency"><strong>🚑 Emergency</strong><span class="muted">Role-play arrival desk</span></button>
+<button class="dept" data-open="radiology"><strong>🩻 Radiology</strong><span class="muted">Role-play imaging appointments</span></button>
+<button class="dept" data-open="pharmacy"><strong>💊 Pharmacy</strong><span class="muted">Role-play collection desk</span></button>
+</div></section>
+
+<section id="reception" class="card hidden"><button class="back">← Departments</button><h2>🏥 Reception</h2>
+<label>Name<input id="rname" placeholder="Character name"></label>
+<label>Visiting as<select id="rtype"><option>Patient</option><option>Visitor</option><option>Staff</option></select></label>
+<button class="primary" id="rcheck">Check in</button><p id="rresult"></p></section>
+
+<section id="blood" class="card hidden"><button class="back">← Departments</button><h2>🩸 Blood Drive</h2>
+<p><strong>Jack:</strong> Off sick<br><strong>Acting Coordinator:</strong> Angus</p>
+<div id="bloodLock"><label>Temporary staff code<input id="bcode" inputmode="numeric" maxlength="4" placeholder="4-digit code"></label>
+<button class="primary" id="bunlock">Unlock donor form</button><p id="bmsg"></p></div>
+<div id="bloodForm" class="hidden"><label>Donor / character name<input id="bname"></label>
+<label>Blood type<select id="btype"><option>Unknown</option><option>O+</option><option>O−</option><option>A+</option><option>A−</option><option>B+</option><option>B−</option><option>AB+</option><option>AB−</option></select></label>
+<label class="check"><input id="bwell" type="checkbox">I feel well enough to donate</label>
+<label class="check"><input id="bagree" type="checkbox">I agree to donate blood</label>
+<button class="primary" id="bsubmit">Submit to Angus</button><p id="bresult" class="success hidden"></p></div></section>
+
+<section id="hydro" class="card hidden"><button class="back">← Departments</button><h2>🌊 Hydrotherapy</h2>
+<label>Patient / character name<input id="hname"></label>
+<label>Session<select id="hsession"><option>Movement session</option><option>Relaxation session</option><option>Strength session</option><option>Fun pool session</option></select></label>
+<label>Pool status<select id="hpool"><option>Pool ready</option><option>Preparing pool</option><option>Therapist required</option></select></label>
+<button class="primary" id="hcheck">Check in for hydrotherapy</button><p id="hresult"></p></section>
+
+<section id="emergency" class="card hidden"><button class="back">← Departments</button><h2>🚑 Emergency Department</h2>
+<label>Patient / character name<input id="ename"></label><label>Reason for visit<input id="ereason" placeholder="Role-play reason"></label>
+<button class="primary" id="echeck">Register arrival</button><p id="eresult"></p></section>
+
+<section id="radiology" class="card hidden"><button class="back">← Departments</button><h2>🩻 Radiology</h2>
+<label>Patient / character name<input id="xname"></label><label>Role-play scan<select id="xtype"><option>X-ray</option><option>MRI</option><option>CT</option><option>Ultrasound</option></select></label>
+<button class="primary" id="xcheck">Book role-play scan</button><p id="xresult"></p></section>
+
+<section id="pharmacy" class="card hidden"><button class="back">← Departments</button><h2>💊 Pharmacy</h2>
+<label>Patient / character name<input id="pname"></label><label>Collection reference<input id="pref" placeholder="Role-play reference"></label>
+<button class="primary" id="pcheck">Check collection</button><p id="presult"></p></section>
+
+<p class="muted">For imaginative role-play only. This is not a real medical service. Information entered here stays in this browser page and is not sent to Maple Hospital or stored by this page.</p>
+</main>
+<script>
+const sections=[...document.querySelectorAll('main>section:not(.hero)')];
+function show(id){sections.forEach(s=>s.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');scrollTo(0,0)}
+document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>show(b.dataset.open));
+document.querySelectorAll('.back').forEach(b=>b.onclick=()=>show('home'));
+document.getElementById('rcheck').onclick=()=>{let n=rname.value.trim();rresult.textContent=n?`✓ ${n} checked in as ${rtype.value}. Welcome to Maple Hospital.`:'Please enter a name.'};
+document.getElementById('bunlock').onclick=()=>{if(bcode.value.trim()==='4729'){bmsg.textContent='✓ Access granted. Welcome, Angus.';bloodForm.classList.remove('hidden')}else bmsg.textContent='✗ Access denied. Check Jack’s email.'};
+let donor=101;
+document.getElementById('bsubmit').onclick=()=>{let n=bname.value.trim();if(!n||!bwell.checked||!bagree.checked){alert('Please complete the donor form first.');return}bresult.textContent=`✓ DONOR CHECKED IN — ${n} • ${btype.value} • MAPLE-${donor++}`;bresult.classList.remove('hidden')};
+document.getElementById('hcheck').onclick=()=>{let n=hname.value.trim();hresult.textContent=n?`✓ ${n} checked in. ${hsession.value}. Status: ${hpool.value}.`:'Please enter a name.'};
+document.getElementById('echeck').onclick=()=>{let n=ename.value.trim();eresult.textContent=n?`✓ ${n} registered at the role-play Emergency Department.`:'Please enter a name.'};
+document.getElementById('xcheck').onclick=()=>{let n=xname.value.trim();xresult.textContent=n?`✓ ${n}: role-play ${xtype.value} appointment created.`:'Please enter a name.'};
+document.getElementById('pcheck').onclick=()=>{let n=pname.value.trim();presult.textContent=n?`✓ ${n}: role-play pharmacy collection checked.`:'Please enter a name.'};
+</script></body></html>
