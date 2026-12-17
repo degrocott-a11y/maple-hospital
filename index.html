@@ -36,9 +36,8 @@ input,select{width:100%;margin:5px 0 12px}.hidden{display:none}.pill{display:inl
 
 <section id="blood" class="card hidden"><button class="back">← Departments</button><h2>🩸 Blood Drive</h2>
 <p><strong>Jack:</strong> Off sick<br><strong>Acting Coordinator:</strong> Angus</p>
-<div id="bloodLock"><label>Temporary staff code<input id="bcode" inputmode="numeric" maxlength="4" placeholder="4-digit code"></label>
-<button class="primary" id="bunlock">Unlock donor form</button><p id="bmsg"></p></div>
-<div id="bloodForm" class="hidden"><label>Donor / character name<input id="bname"></label>
+<p class="success">Angus is acting coordinator today. The donor form is open — no staff code needed.</p>
+<div id="bloodForm"><label>Donor / character name<input id="bname"></label>
 <label>Blood type<select id="btype"><option>Unknown</option><option>O+</option><option>O−</option><option>A+</option><option>A−</option><option>B+</option><option>B−</option><option>AB+</option><option>AB−</option></select></label>
 <label class="check"><input id="bwell" type="checkbox">I feel well enough to donate</label>
 <label class="check"><input id="bagree" type="checkbox">I agree to donate blood</label>
@@ -70,7 +69,6 @@ function show(id){sections.forEach(s=>s.classList.add('hidden'));document.getEle
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>show(b.dataset.open));
 document.querySelectorAll('.back').forEach(b=>b.onclick=()=>show('home'));
 document.getElementById('rcheck').onclick=()=>{let n=rname.value.trim();rresult.textContent=n?`✓ ${n} checked in as ${rtype.value}. Welcome to Maple Hospital.`:'Please enter a name.'};
-document.getElementById('bunlock').onclick=()=>{if(bcode.value.trim()==='4729'){bmsg.textContent='✓ Access granted. Welcome, Angus.';bloodForm.classList.remove('hidden')}else bmsg.textContent='✗ Access denied. Check Jack’s email.'};
 let donor=101;
 document.getElementById('bsubmit').onclick=()=>{let n=bname.value.trim();if(!n||!bwell.checked||!bagree.checked){alert('Please complete the donor form first.');return}bresult.textContent=`✓ DONOR CHECKED IN — ${n} • ${btype.value} • MAPLE-${donor++}`;bresult.classList.remove('hidden')};
 document.getElementById('hcheck').onclick=()=>{let n=hname.value.trim();hresult.textContent=n?`✓ ${n} checked in. ${hsession.value}. Status: ${hpool.value}.`:'Please enter a name.'};
