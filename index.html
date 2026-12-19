@@ -44,7 +44,7 @@ input,select{width:100%;margin:5px 0 12px}.hidden{display:none}.pill{display:inl
 <button class="primary" id="bsubmit">Submit to Angus</button><p id="bresult" class="success hidden"></p></div></section>
 
 <section id="hydro" class="card hidden"><button class="back">← Departments</button><h2>🌊 Hydrotherapy</h2>
-<div id="poolSafety" style="border:2px solid #9d1735;border-radius:14px;padding:14px;margin:12px 0"><h3>🛟 Morning Pool Safety Checks</h3><p><strong>Jack:</strong> Good morning, Angus! Let’s inspect our pretend pool before opening.</p><p id="safetyStatus" role="status" aria-live="polite">🔒 Pool not yet cleared for role-play.</p><div id="safetyQuestions"></div><button id="safetySpeak" type="button">🔊 Hear Jack explain</button><button id="safetyOpen" class="primary" type="button" disabled>Authorise pretend pool opening</button><button id="safetyReset" type="button">Start a new morning inspection</button><p id="safetyReport" aria-live="polite"></p><small>Simulation only. Real pools require trained staff, measured water quality and documented procedures.</small></div><label>Patient / character name<input id="hname"></label>
+<div id="poolSafety" style="border:2px solid #9d1735;border-radius:14px;padding:14px;margin:12px 0"><h3>🛟 Morning Pool Safety Checks</h3><p><strong>Jack:</strong> Good morning, Angus! Let’s inspect our pretend pool before opening.</p><p id="safetyStatus" role="status" aria-live="polite">🔒 Pool not yet cleared for role-play.</p><div id="safetyQuestions"></div><button id="safetySpeak" type="button">🔊 Hear Jack explain</button><button id="safetyOpen" class="primary" type="button" disabled>Authorise pretend pool opening</button><button id="safetyReset" type="button">Start a new morning inspection</button><div id="safetyReport" role="status" aria-live="polite" style="margin-top:14px;padding:12px;background:#fff3e8;border:1px solid #d5a776;border-radius:10px"></div><button id="safetyPrint" type="button">🖨️ Print inspection report</button><small>Simulation only. Real pools require trained staff, measured water quality and documented procedures.</small></div><label>Patient / character name<input id="hname"></label>
 <label>Session<select id="hsession"><option>Movement session</option><option>Relaxation session</option><option>Strength session</option><option>Fun pool session</option></select></label>
 <label>Pool status<select id="hpool"><option>Preparing pool</option><option>Pool ready</option><option>Therapist required</option></select></label>
 <button class="primary" id="hcheck">Check in for hydrotherapy</button><p id="hresult"></p></section>
@@ -87,13 +87,20 @@ function renderSafety(){
  const complete=safetyAnswers.every(a=>a==='Safe');
  document.getElementById('safetyOpen').disabled=!complete;
  document.getElementById('safetyStatus').textContent=safetyApproved?'✅ Angus has authorised the pretend pool to open!':problems.length?'⛔ Pool closed: '+problems.join(', '):complete?'All checks marked safe. Angus may authorise opening.':'🔒 Pool not yet cleared: '+safetyAnswers.filter(a=>a!=='Safe').length+' checks outstanding.';
- document.getElementById('safetyReport').textContent=problems.length?'Pretend maintenance report: Jack must investigate '+problems.join(', ')+'.':'';
+ const outstanding=safetyAnswers.map((a,i)=>a==='Not checked'?safetyItems[i][0]:null).filter(Boolean);
+ const report=document.getElementById('safetyReport');report.replaceChildren();
+ const heading=document.createElement('strong');heading.textContent='📋 Morning inspection report — '+(safetyApproved?'OPEN (role-play)':'POOL CLOSED');report.append(heading);
+ const info=document.createElement('p');info.textContent='Inspector: Angus • Assistant: Jack • '+new Date().toLocaleDateString('en-GB');report.append(info);
+ safetyItems.forEach(([name],i)=>{const line=document.createElement('p');line.textContent=name+': '+safetyAnswers[i];line.style.margin='5px 0';report.append(line)});
+ if(problems.length||outstanding.length){const action=document.createElement('p');action.textContent='Action required: '+(problems.length?'Jack to investigate: '+problems.join(', ')+'. ':'')+(outstanding.length?'Checks still required: '+outstanding.join(', ')+'.':'');report.append(action)}
+ else {const note=document.createElement('p');note.textContent=safetyApproved?'Angus authorised pretend opening.':'All checks marked safe; awaiting Angus’s authorisation.';report.append(note)}
  document.getElementById('hcheck').disabled=!safetyApproved;
  document.getElementById('hpool').value=safetyApproved?'Pool ready':'Preparing pool';
 }
 document.getElementById('safetySpeak').onclick=()=>{if(!('speechSynthesis' in window))return alert('Speech is not available in this browser.');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('Good morning Angus! Jack here. Please check the water temperature and quality, hoist, emergency equipment, changing rooms, staffing and pool surroundings. If anything is wrong, keep the pool closed.');speechSynthesis.speak(u)};
 document.getElementById('safetyOpen').onclick=()=>{if(safetyAnswers.every(a=>a==='Safe')){safetyApproved=true;renderSafety();document.getElementById('safetyReport').textContent='Pretend opening record: Angus, Chief Hydrotherapy Safety Inspector — '+new Date().toLocaleString('en-GB')+'.'}};
 document.getElementById('safetyReset').onclick=()=>{safetyAnswers.fill('Not checked');safetyApproved=false;renderSafety()};
+document.getElementById('safetyPrint').onclick=()=>window.print();
 renderSafety();
 document.getElementById('hcheck').onclick=()=>{let n=hname.value.trim();hresult.textContent=n?`✓ ${n} checked in. ${hsession.value}. Status: ${hpool.value}.`:'Please enter a name.'};
 document.getElementById('echeck').onclick=()=>{let n=ename.value.trim();eresult.textContent=n?`✓ ${n} registered at the role-play Emergency Department.`:'Please enter a name.'};
