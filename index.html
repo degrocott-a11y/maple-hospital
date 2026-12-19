@@ -44,9 +44,9 @@ input,select{width:100%;margin:5px 0 12px}.hidden{display:none}.pill{display:inl
 <button class="primary" id="bsubmit">Submit to Angus</button><p id="bresult" class="success hidden"></p></div></section>
 
 <section id="hydro" class="card hidden"><button class="back">← Departments</button><h2>🌊 Hydrotherapy</h2>
-<label>Patient / character name<input id="hname"></label>
+<div id="poolSafety" style="border:2px solid #9d1735;border-radius:14px;padding:14px;margin:12px 0"><h3>🛟 Morning Pool Safety Checks</h3><p><strong>Jack:</strong> Good morning, Angus! Let’s inspect our pretend pool before opening.</p><p id="safetyStatus" role="status" aria-live="polite">🔒 Pool not yet cleared for role-play.</p><div id="safetyQuestions"></div><button id="safetySpeak" type="button">🔊 Hear Jack explain</button><button id="safetyOpen" class="primary" type="button" disabled>Authorise pretend pool opening</button><button id="safetyReset" type="button">Start a new morning inspection</button><p id="safetyReport" aria-live="polite"></p><small>Simulation only. Real pools require trained staff, measured water quality and documented procedures.</small></div><label>Patient / character name<input id="hname"></label>
 <label>Session<select id="hsession"><option>Movement session</option><option>Relaxation session</option><option>Strength session</option><option>Fun pool session</option></select></label>
-<label>Pool status<select id="hpool"><option>Pool ready</option><option>Preparing pool</option><option>Therapist required</option></select></label>
+<label>Pool status<select id="hpool"><option>Preparing pool</option><option>Pool ready</option><option>Therapist required</option></select></label>
 <button class="primary" id="hcheck">Check in for hydrotherapy</button><p id="hresult"></p></section>
 
 <section id="emergency" class="card hidden"><button class="back">← Departments</button><h2>🚑 Emergency Department</h2>
@@ -71,6 +71,30 @@ document.querySelectorAll('.back').forEach(b=>b.onclick=()=>show('home'));
 document.getElementById('rcheck').onclick=()=>{let n=rname.value.trim();rresult.textContent=n?`✓ ${n} checked in as ${rtype.value}. Welcome to Maple Hospital.`:'Please enter a name.'};
 let donor=101;
 document.getElementById('bsubmit').onclick=()=>{let n=bname.value.trim();if(!n||!bwell.checked||!bagree.checked){alert('Please complete the donor form first.');return}bresult.textContent=`✓ DONOR CHECKED IN — ${n} • ${btype.value} • MAPLE-${donor++}`;bresult.classList.remove('hidden')};
+const safetyItems=[['Water temperature','Has the temperature been measured and checked against the pool’s approved limits?'],['Water quality','Have disinfectant, pH and required water tests been completed?'],['Pool hoist','Has the hoist and sling been visually checked by the appropriate staff?'],['Emergency equipment','Are emergency alarms, rescue equipment and first-aid supplies available?'],['Changing rooms and floors','Are floors dry where needed, routes clear and changing areas clean?'],['Staff and resources','Are appropriately trained staff and required equipment available?'],['Pool and surroundings','Are the pool, access routes and surroundings free from visible hazards?']];
+const safetyAnswers=Array(safetyItems.length).fill('Not checked');
+let safetyApproved=false;
+const safetyQuestions=document.getElementById('safetyQuestions');
+function renderSafety(){
+ safetyQuestions.innerHTML='';
+ safetyItems.forEach(([name,explain],i)=>{
+ const wrap=document.createElement('fieldset');wrap.style.cssText='margin:12px 0;border:1px solid #ccd4da;border-radius:10px;padding:10px';
+ const legend=document.createElement('legend');legend.textContent=(i+1)+'. '+name;wrap.append(legend);
+ const p=document.createElement('p');p.textContent=explain;wrap.append(p);
+ ['Safe','Problem found','Not checked'].forEach(choice=>{const b=document.createElement('button');b.type='button';b.textContent=(safetyAnswers[i]===choice?'✓ ':'')+choice;b.setAttribute('aria-pressed',String(safetyAnswers[i]===choice));b.style.cssText='min-height:64px;margin:4px;border:2px solid '+(safetyAnswers[i]===choice?'#9d1735':'#ccd4da');b.onclick=()=>{safetyAnswers[i]=choice;safetyApproved=false;renderSafety()};wrap.append(b)});
+ safetyQuestions.append(wrap)});
+ const problems=safetyAnswers.map((a,i)=>a==='Problem found'?safetyItems[i][0]:null).filter(Boolean);
+ const complete=safetyAnswers.every(a=>a==='Safe');
+ document.getElementById('safetyOpen').disabled=!complete;
+ document.getElementById('safetyStatus').textContent=safetyApproved?'✅ Angus has authorised the pretend pool to open!':problems.length?'⛔ Pool closed: '+problems.join(', '):complete?'All checks marked safe. Angus may authorise opening.':'🔒 Pool not yet cleared: '+safetyAnswers.filter(a=>a!=='Safe').length+' checks outstanding.';
+ document.getElementById('safetyReport').textContent=problems.length?'Pretend maintenance report: Jack must investigate '+problems.join(', ')+'.':'';
+ document.getElementById('hcheck').disabled=!safetyApproved;
+ document.getElementById('hpool').value=safetyApproved?'Pool ready':'Preparing pool';
+}
+document.getElementById('safetySpeak').onclick=()=>{if(!('speechSynthesis' in window))return alert('Speech is not available in this browser.');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('Good morning Angus! Jack here. Please check the water temperature and quality, hoist, emergency equipment, changing rooms, staffing and pool surroundings. If anything is wrong, keep the pool closed.');speechSynthesis.speak(u)};
+document.getElementById('safetyOpen').onclick=()=>{if(safetyAnswers.every(a=>a==='Safe')){safetyApproved=true;renderSafety();document.getElementById('safetyReport').textContent='Pretend opening record: Angus, Chief Hydrotherapy Safety Inspector — '+new Date().toLocaleString('en-GB')+'.'}};
+document.getElementById('safetyReset').onclick=()=>{safetyAnswers.fill('Not checked');safetyApproved=false;renderSafety()};
+renderSafety();
 document.getElementById('hcheck').onclick=()=>{let n=hname.value.trim();hresult.textContent=n?`✓ ${n} checked in. ${hsession.value}. Status: ${hpool.value}.`:'Please enter a name.'};
 document.getElementById('echeck').onclick=()=>{let n=ename.value.trim();eresult.textContent=n?`✓ ${n} registered at the role-play Emergency Department.`:'Please enter a name.'};
 document.getElementById('xcheck').onclick=()=>{let n=xname.value.trim();xresult.textContent=n?`✓ ${n}: role-play ${xtype.value} appointment created.`:'Please enter a name.'};
